@@ -1,0 +1,3 @@
+reject_id,batch,ticket_id,reason
+1,tickets_batch_02.csv,INVALID1,invalid ticket or dimension
+2,tickets_batch_02.csv,INVALID2,Invalid isoformat string: 'not-a-date'

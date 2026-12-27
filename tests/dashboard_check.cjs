@@ -1,0 +1,12 @@
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+const html=fs.readFileSync('outputs/dashboard.html','utf8');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const elements=Object.fromEntries(["month", "team", "kpis", "sla", "backlog", "table"].map(id=>[id,{value:'',innerHTML:'',options:[],add(o){this.options.push(o)}}]));
+const context={document:{getElementById(id){assert.ok(elements[id]);return elements[id]}},Option:function(v,k){this.value=v;this.text=k}};
+vm.runInNewContext(script,context);
+assert.ok(elements.kpis.innerHTML.includes("1320"),elements.kpis.innerHTML);
+assert.ok(elements["team"].options.some(x=>x.value==="Billing"));
+elements["team"].value="Billing";elements["team"].onchange();
+assert.ok(elements.kpis.innerHTML.includes("48.3%"),elements.kpis.innerHTML);
+assert.ok(elements.table.innerHTML.length>30);
+console.log('Dashboard mock-DOM checks passed: initial/filtered KPIs and table.');
